@@ -1,8 +1,8 @@
 # SIHOE MVP
 
-Sistema Inteligente de Habilitación Operativa por Etapas. Esta primera fase
-ejecuta detección PPE local en tiempo real con OpenCV y un modelo YOLO26n
-preentrenado. No usa nube, CUDA ni reconocimiento facial.
+Sistema Inteligente de Habilitación Operativa por Etapas. El MVP ejecuta
+detección PPE local en tiempo real y habilita protocolos de mantenimiento y
+soldadura por etapas. No usa nube, CUDA ni reconocimiento facial.
 
 ## Instalación (macOS)
 
@@ -25,8 +25,18 @@ python app.py --source 1
 python app.py --source ruta/a/imagen.jpg
 ```
 
-Pulsa `q` o `Esc` para salir. Las teclas `m` y `s` cambian el protocolo
-mostrado; en Fase 1 solo se evalúan persona, casco y calzado.
+Controles:
+
+- `M`: protocolo MANTENIMIENTO.
+- `S`: protocolo SOLDADURA.
+- `T`: alterna la caja de herramientas en MANTENIMIENTO.
+- `W`: alterna la máscara de soldar en SOLDADURA.
+- `Q` o `Esc`: salir.
+
+`T` y `W` son verificaciones manuales claramente rotuladas como `MANUAL_MVP`;
+no son detecciones de IA. Persona, casco y botas sí provienen del modelo PPE.
+Por defecto deben aparecer durante 3 frames consecutivos para estabilizarse;
+puede ajustarse con `--stable-frames N`.
 
 ## Modelo y licencia
 
@@ -41,9 +51,20 @@ de cualquier uso cerrado o comercial.
 El script de descarga verifica el SHA-256 del peso para asegurar una instalación
 repetible. El modelo no se guarda en Git.
 
-## Alcance actual
+## Estados y eventos
 
-La detección de caja de herramientas y máscara de soldar, la autorización final
-y el registro de eventos pertenecen a fases posteriores. La arquitectura ya
-separa visión, estados, reglas y logging para incorporarlos sin falsificar
-detecciones.
+El flujo usa `NO_IDENTIFICADO`, `EPP_INCOMPLETO`, `RECURSOS_INCOMPLETOS` y
+`AUTORIZADO`, conservando `EPP_APROBADO` como estado de dominio intermedio. Cada
+transición hacia `AUTORIZADO` registra una sola fila en `data/events.csv`.
+
+La demo presupone una persona frente a cámara. Asociar casco y botas a cada
+persona cuando existan varios trabajadores queda expresamente fuera del MVP.
+Los adapters manuales de recursos podrán reemplazarse posteriormente por
+detectores reales sin modificar el motor de reglas.
+
+## Verificación
+
+```bash
+python -m unittest discover -s tests -v
+python -m compileall -q app.py sihoe scripts tests
+```
