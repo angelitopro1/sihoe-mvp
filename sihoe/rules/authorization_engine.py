@@ -25,11 +25,12 @@ class AuthorizationEngine:
         self,
         protocol: Protocol,
         visual: dict[str, bool],
-        specific_resource: bool,
+        resources: dict[str, bool],
     ) -> AuthorizationStatus:
         person = visual.get("person", False)
         helmet = visual.get("helmet", False)
         boots = visual.get("boots", False)
+        specific_resource = resources.get(protocol.resource_key, False)
 
         if not person:
             return AuthorizationStatus(

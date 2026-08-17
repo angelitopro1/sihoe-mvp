@@ -15,3 +15,6 @@ class ManualResourceVerifier:
 
     def is_confirmed(self, protocol: Protocol) -> bool:
         return self._confirmed[protocol]
+
+    def confirmations(self) -> dict[str, bool]:
+        return {protocol.resource_key: value for protocol, value in self._confirmed.items()}

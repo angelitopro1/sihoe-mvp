@@ -38,6 +38,21 @@ no son detecciones de IA. Persona, casco y botas sí provienen del modelo PPE.
 Por defecto deben aparecer durante 3 frames consecutivos para estabilizarse;
 puede ajustarse con `--stable-frames N`.
 
+En MANTENIMIENTO solo `T` satisface la caja de herramientas. En SOLDADURA solo
+`W` satisface la máscara de soldar: el casco de construcción detectado por el
+modelo PPE no sustituye este recurso.
+
+## Escaneo facial visual y sonido
+
+OpenCV usa su Haar Cascade integrado para dibujar un recuadro, retícula y línea
+de escaneo cuando hay un rostro visible. Esta capa se identifica como
+`ANALISIS FACIAL VISUAL MVP`: no reconoce identidades, no genera vectores
+biométricos y no interviene en la autorización.
+
+En macOS, `afplay` reproduce un sonido al aparecer un rostro y otro al entrar en
+`AUTORIZADO`. Ambos se disparan por transición, no en cada frame. Si `afplay` no
+está disponible, se usa el beep del terminal sin añadir dependencias.
+
 ## Modelo y licencia
 
 Se usa `yolo26n_ppe.pt` del proyecto
